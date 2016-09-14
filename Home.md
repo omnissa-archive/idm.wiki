@@ -1,1 +1,1 @@
-Welcome to the idm wiki!
+Welcome to the VMware Identity Manager wiki!
