@@ -7,6 +7,8 @@ protocol. This guide is light weight to get you started quickly. If you
 want a deeper understanding of OpenID Connect, please review the
 official spec at <http://openid.net/specs/openid-connect-core-1_0.html>.
 
+An example application can be found <a href="https://github.com/vmware/idm/tree/master/samples/webapp-spring-boot-oauth2">here</a>.
+
 <a name="authentication-flow-overview"></a>Authentication Flow Overview
 ----------------------------
 
