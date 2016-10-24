@@ -172,7 +172,7 @@ Authentication*.
 > URIs. Failing to validate redirect URIs lets attackers steal tokens or
 > codes by redirecting them away from your app.*
 
-   **Example**: `com.AcmeCorp://oauth2redirect``
+   **Example**: `com.AcmeCorp://oauth2redirect`
  
 -   **Scopes**: Choose what kinds of information Identity Manager sends
     your app by default.
