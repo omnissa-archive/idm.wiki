@@ -9,6 +9,9 @@ official spec at <http://openid.net/specs/openid-connect-core-1_0.html>.
 
 An example application can be found <a href="https://github.com/vmware/idm/tree/master/samples/webapp-spring-boot-oauth2">here</a>.
 
+Use this authentication flow when you need to authenticate end-users in your application using
+VMware Identity Manager.
+
 <a name="authentication-flow-overview"></a>Authentication Flow Overview
 ----------------------------
 
@@ -276,7 +279,7 @@ request to the following URL:
 
 **POST** `https://[tenant location]/SAAS/auth/oauthtoken`
 
-The URL requires the following query parameters:
+The URL requires the following parameters in the body of the request, using the `application/x-www-form-urlencoded` format:
 
 -   **grant\_type=authorization\_code**. Required.
 
@@ -303,10 +306,15 @@ The call also requires the following headers:
 
    `Authorization: Basic RXhhbXBsZV9BcHBJRDpQY2tldjNsdTRJd2ZMNGxqVU9GZTk2MVRwREV0VDhtVlBuT1NKTkZiWmMwQ2dndQ==`
 
-Example request (with line breaks for readability):
+-  **Content-Type: application/x-www-form-urlencoded**
+
+**Example request (with line breaks for readability):**
 
 ```
-POST https://exampletenant.vmwareidentity.com/SAAS/auth/oauthtoken?
+POST https://exampletenant.vmwareidentity.com/SAAS/auth/oauthtoken
+```
+Body:
+```
 grant_type=authorization_code
 &code=3CVlTYl0JROh0ZSZEI5s0ii
 &redirect_uri=https://example-app.com/redirect?auth%3Doauth
@@ -314,6 +322,7 @@ grant_type=authorization_code
 Headers:
 ```
 Authorization: Basic RXhhbXBsZV9BcHBJRDpQY2tldjNsdTRJd2ZMNGxqVU9GZTk2MVRwREV0VDhtVlBuT1NKTkZiWmMwQ2dndQ==
+Content-Type: application/x-www-form-urlencoded
 ```
 
 Token Response
@@ -456,21 +465,20 @@ error if it tries to access resources using an expired token. If your
 Tokens expire, your app should request a new Access and ID Tokens using
 the Refresh Token.
 
-The application needs to send the following request to the /oauthtoken
-endpoint:
+The application needs to send the following request to the token endpoint:
 
 **POST** `https://[tenant location]/SAAS/auth/oauthtoken`
 
-The URL requires the following query parameters:
+The URL requires the following parameters in the body of the request, using the `application/x-www-form-urlencoded` format:
 
 -   **grant\_type=refresh\_token**. Required.
-
--   **client\_id=\[client\_id\]**. Required. Required; your \[Client
-    ID\] is the Client ID you entered in the [App Registration](#app-registration) step.
 
 -   **refresh\_token=\[refresh token\]**. Required. The Refresh Token
     returned by Identity Manager during the first Access
     Token Request.
+
+-   **scope**. Optional. The list of scopes separated by space and URL encoded.
+
 
 The request also requires the following headers:
 
@@ -488,26 +496,31 @@ After the string is Base64 encoded, the Authorization Header is as
 follows:
 
 ```
-Authorization: Basic
-RXhhbXBsZV9BcHBJRDpQY2tldjNsdTRJd2ZMNGxqVU9GZTk2MVRwREV0VDhtVlBuT1NKTkZiWmMwQ2dndQ==
- ```
+Authorization: Basic RXhhbXBsZV9BcHBJRDpQY2tldjNsdTRJd2ZMNGxqVU9GZTk2MVRwREV0VDhtVlBuT1NKTkZiWmMwQ2dndQ==
+```
 
-Example request (with line breaks for readability):
+-  **Content-Type: application/x-www-form-urlencoded**
+
+**Example request (with line breaks for readability):**
 
 ```
-POST https//exampletenant.vmwareidentity.com/SAAS/auth/oauthtoken?grant_type=refresh_token&
-client_id=Example_AppID&
+POST https//exampletenant.vmwareidentity.com/SAAS/auth/oauthtoken
+```
+Body:
+```
+grant_type=refresh_token&
 refresh_token=MBVaMXu8uotfW5eTWspOEWU
 ```
+
 Headers:
 ```
- Authorization: Basic
- RXhhbXBsZV9BcHBJRDpQY2tldjNsdTRJd2ZMNGxqVU9GZTk2MVRwREV0VDhtVlBuT1NKTkZiWmMwQ2dndQ==
+ Authorization: Basic RXhhbXBsZV9BcHBJRDpQY2tldjNsdTRJd2ZMNGxqVU9GZTk2MVRwREV0VDhtVlBuT1NKTkZiWmMwQ2dndQ==
+ Content-Type: application/x-www-form-urlencoded
 ```
 
 Identity Manager will respond with a new Access Token.
 
-Example response:
+**Example response:**
 ```json
 {
 "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJqdGkiOiJkYzllMzQ0MC04MzdiLTRmYTQtYTNmNC03NWJmZGIzYTY0OWIiLCJwcm4iOiJkZXZhZG1pbkBGU1RSVURFTC1TVkEiLCJkb21haW4iOiJocy50cmNpbnQuY29tIiwidXNlcl9pZCI6IjgiLCJhdXRoX3RpbWUiOjE0NzU1OTY5MzMsImlzcyI6Imh0dHBzOi8vZnN0cnVkZWwtc3ZhLmhzLnRyY2ludC5jb20vU0FBUy9hdXRoIiwiYXVkIjoiaHR0cHM6Ly9mc3RydWRlbC1zdmEuaHMudHJjaW50LmNvbS9TQUFTL2F1dGgvb2F1dGh0b2tlbiIsImN0eCI6Ilt7XCJtdGRcIjpcInVybjpvYXNpczpuYW1lczp0YzpTQU1MOjIuMDphYzpjbGFzc2VzOlBhc3N3b3JkUHJvdGVjdGVkVHJhbnNwb3J0XCIsXCJpYXRcIjoxNDc1NTMxNTkwLFwiaWRcIjo1fV0iLCJzY3AiOiJvcGVuaWQgdXNlciBlbWFpbCIsImlkcCI6IjAiLCJlbWwiOiJkZXZhZG1pbkB3c2FpcmxhYnMuY29tIiwiY2lkIjoiRXhhbXBsZV9BcHBJRCIsImRpZCI6IiIsIndpZCI6IiIsImV4cCI6MTQ3NTYxODUzMywiaWF0IjoxNDc1NTk2OTMzLCJzdWIiOiJmYjk1YzE5Mi1lYWMxLTQ5ZmEtYWQzZi0wMTUyZjhlYTJjMzUiLCJwcm5fdHlwZSI6IlVTRVIifQ.UZRTuIZaafxSVUwd2wWfYVPqC0UTIzfi3GHiT03IVj1BcVOnrITWogrcbPI5c7ztbOJA0-mIUbsIBTQV0ozxjnDX9R8GJ85BBR5XlJTM2QUOvBN5mKJ9WaN3NzRBDW1yMwzn2H4bGZUwdnGr-Y8iAJiNVE3zVMz7NH82ZVAMDwA",
