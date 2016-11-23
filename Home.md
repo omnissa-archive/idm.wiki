@@ -9,6 +9,7 @@ This wiki serves as a supplement to the documentation that we'll publish in the 
 * [Integrating your web app with OAuth2.0 (end users log in)](https://github.com/vmware/idm/wiki/Integrating-Webapp-with-OAuth2)
 * [Integrating your mobile app with OAuth2.0 (end users log in)](https://github.com/vmware/idm/wiki/Single-sign-on-for-Mobile)
 * [Integrating your backend app with OAuth2.0 (service to service)](https://github.com/vmware/idm/wiki/Integrating-Client-Credentials-app-with-OAuth2)
+* [Validate the tokens](https://github.com/vmware/idm/wiki/Validating-Access-or-ID-Token)
 
 ## Samples
 
