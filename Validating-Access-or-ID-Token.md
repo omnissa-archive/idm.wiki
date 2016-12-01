@@ -54,7 +54,7 @@ or spoofed by attackers. When your app receives a JWT, it should always validate
 -----------------------------------------------------
 
 For example code showing how to validate tokens locally,
-see the [Java sample application](https://github.com/vmware/idm/tree/master/samples/webapp-spring-boot-oauth2-resource-server).
+see the [Java sample application](https://github.com/vmware/idm/tree/master/samples/webapp-spring-boot-oauth2-resource-server), or the Go implementation in our [CLI tool](https://github.com/vmware/priam).
 
 Because Identity Manager JWT Access Token and ID Tokens, you can use
 common JWT libraries to make validation easy. The <https://jwt.io/> site
