@@ -3,6 +3,11 @@
 
 This wiki serves as a supplement to the documentation that we'll publish in the project .md files.
 
+## Overview
+
+If you don't know where to start, read the introduction on existing protocols to achieve Single-Sign On with your application:
+
+* [Choosing the right authentication protocol](https://github.com/vmware/idm/wiki/Choosing-The-Right-Auth)
 
 ## How-To Guides
 
