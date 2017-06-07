@@ -122,9 +122,11 @@ library to validate the JWTs from Identity Manager.
 
 ### Validating the JWT signature
 
-To validate the JWT’s signature, use the public key from Identity
-Manager.
+To validate the JWT’s signature, use the public key from Identity Manager.
 Check the signature is SHA-256.
+
+In the Java example, the Spring library takes care of the signature validation when
+the [JwtAccessTokenConverter bean is created](https://github.com/vmware/idm/blob/master/samples/webapp-spring-boot-oauth2-resource-server/src/main/java/com/vmware/idm/samples/oauth2/ResourceApplicationConfiguration.java) with Identity Manager public key.
 
 ### Validating JWT claims
 
