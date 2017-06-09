@@ -848,7 +848,7 @@ Content-Type: application/json
 }
 ```
 
-#### <span id="_Toc484159114" class="anchor"><span id="_Toc484418783" class="anchor"><span id="_Toc484423648" class="anchor">Create a local user without a password
+#### Create a local user without a password
 
 To create a local user without specifying a password, use the query
 parameter `sendEmail=true`. The user will receive a link at the given
@@ -882,7 +882,7 @@ Body:
 }
 ```
 
-### <span id="_Toc484010210" class="anchor"><span id="_Toc484074223" class="anchor"><span id="_Toc484159115" class="anchor"><span id="_Toc484418784" class="anchor"><span id="_Toc484423649" class="anchor"><span id="_Toc484687363" class="anchor">Get a specific user’s information
+### Get a specific user’s information
 
 To get a user’s specific information, you need to get the user ID first;
 refer to the [Get a specific user ID](#get-user-id) section.
