@@ -15,6 +15,7 @@ If you don't know where to start, read the introduction on existing protocols to
 * [Integrating your mobile app with OAuth2.0 (end users log in)](https://github.com/vmware/idm/wiki/Single-sign-on-for-Mobile)
 * [Integrating your backend app with OAuth2.0 (service to service)](https://github.com/vmware/idm/wiki/Integrating-Client-Credentials-app-with-OAuth2)
 * [Validate the tokens](https://github.com/vmware/idm/wiki/Validating-Access-or-ID-Token)
+* [Using SCIM to manage users and groups](https://github.com/vmware/idm/wiki/SCIM-guide)
 
 ## Samples
 
