@@ -1240,19 +1240,41 @@ cannot create a local directory in a local custom defined domain.
 POST /SAAS/jersey/manager/api/scim/Groups
 Host: acme.vmwareidentity.com
 Accept: application/json
+Content-Type: application/json
 Authorization: Bearer ACCESS_TOKEN
 ```
-
-Response:
-```
-HTTP/1.1 201 Created
-```
+Body:
 ```json
 {
     "displayName": "test-group-1",
     "schemas": [
         "urn:scim:schemas:core:1.0"
     ]
+}
+```
+Response:
+```
+HTTP/1.1 201 Created
+```
+```json
+{
+    "schemas": [
+        "urn:scim:schemas:core:1.0",
+        "urn:scim:schemas:extension:workspace:1.0"
+    ],
+    "id": "c8aae069-a5d4-49b5-a20f-0f12dbd9e70a",
+    "meta": {
+        "created": "2017-08-08T00:45:47.238Z",
+        "lastModified": "2017-08-08T00:45:47.238Z",
+        "location": "https://acme.vmwareidentity.com/SAAS/jersey/manager/api/scim/Groups/c8aae069-a5d4-49b5-a20f-0f12dbd9e70a",
+        "version": "W/\"1502153147238\""
+    },
+    "displayName": "test-group-1",
+    "urn:scim:schemas:extension:workspace:1.0": {
+        "compositionRules": "{\n  \"addedUserIds\" : [ ],\n  \"excludedUserIds\" : [ ],\n  \"rule\" : {\n    \"type\" : \"internalGroup\",\n    \"groupId\" : \"c8aae069-a5d4-49b5-a20f-0f12dbd9e70a\"\n  }\n}",
+        "domain": "System Domain",
+        "internalGroupType": "INTERNAL"
+    }
 }
 ```
 
@@ -1262,6 +1284,7 @@ HTTP/1.1 201 Created
 POST /SAAS/jersey/manager/api/scim/Groups
 Host: acme.vmwareidentity.com
 Accept: application/json
+Content-Type: application/json
 Authorization: Bearer ACCESS_TOKEN
 ```
 Body:
@@ -1280,6 +1303,46 @@ Response:
 ```
 HTTP/1.1 201 Created
 ```
+
+#### Create a dynamic group with composition rules (using user UUIDs)
+For dynamic groups it is recommended to use  the compositionRulesV2, which supports addition and dispaly of user UUIDS in the group composition rules.
+In the example below a new dynamic group is created with the following rules:
+1. all users whose first name starts with the letters "qa" will be automatically added to the group
+2. all users whose username matches "qauser2" will not be added to the group
+3. users whose uuids are included will be added to the group
+4. users whose uuids are excluded will be excluded form the group 
+5. users who are members of group name "AutomationGroup1@hs.trcint.com" will be included
+
+```
+POST /SAAS/jersey/manager/api/scim/Groups?attributes=urn:scim:schemas:extension:workspace:1.0:compositionRulesV2 
+Host: acme.vmwareidentity.com
+Authorization: Bearer ACCESS_TOKEN
+Content-Type: application/json
+Accept: application/json
+```
+Body:
+```json
+{  
+  "schemas":[  
+     "urn:scim:schemas:core:1.0",
+     "urn:scim:schemas:extension:workspace:1.0"
+  ],
+  "displayName":"test-group-3",
+  "urn:scim:schemas:extension:workspace:1.0":{  
+     "internalGroupType":"DYNAMIC",
+     "compositionRulesV2":"{\n  \"addedUserIds\" : [ ],\n  \"excludedUserIds\" : [ ],\n  \"rule\" : {\"rules\":[{\"type\":\"group\",\"condition\":\"is\",\"value\":\"AutomationGroup1@hs.trcint.com\"},{\"type\":\"attribute\",\"condition\":\"is\",\"value\":\"qa\",\"attribute\":\"firstName\",\"matchingRule\":\"startsWith\"},{\"type\":\"attribute\",\"condition\":\"isNot\",\"value\":\"qaautouser2\",\"attribute\":\"userName\",\"matchingRule\":\"matches\"}],\"composition\":\"all\",\"type\":\"all\"},\n  \"addedUserUuids\" : [\"f2eea1e3-5145-4cd9-a0d2-46d87f21abb2\",\"c218ff56-ebcb-4f57-9512-6f0ecc32857a\"],\n  \"excludedUserUuids\" : [\"60b4d2f4-2efa-48e9-8a82-5024035ba7bd\"]\n}",
+     "distinguishedName":"test-group-3",
+     "description":"example scim dynamic group with composition rules",
+     "email":"DynamicGroupWithUserUuidsTest@example.com"
+  }
+}
+```
+
+Response:
+```
+HTTP/1.1 201 Created
+```
+
 ### Add a user to a group
 
 To add a specific user to a group, you need to have the group ID and the
