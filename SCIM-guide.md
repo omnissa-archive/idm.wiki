@@ -55,6 +55,8 @@ Table of Contents:
     + [Add a user to an INTERNAL group](#add-a-user-to-an-internal-group)
     + [Add a user to a DYNAMIC group](#add-a-user-to-a-dynamic-group)
   * [Remove a user from a group](#remove-a-user-from-a-group)
+    + [Remove a user from an INTERNAL group](#remove-a-user-from-an-internal-group)
+    + [Remove a user from a DYNAMIC group](#remove-a-user-from-a-dynamic-group)
   * [Delete a group](#delete-a-group)
   * [Get group’s information](#get-groups-information)
 
@@ -1240,13 +1242,10 @@ cannot create a local directory in a local custom defined domain.
 POST /SAAS/jersey/manager/api/scim/Groups
 Host: acme.vmwareidentity.com
 Accept: application/json
+Content-Type: application/json
 Authorization: Bearer ACCESS_TOKEN
 ```
-
-Response:
-```
-HTTP/1.1 201 Created
-```
+Body:
 ```json
 {
     "displayName": "test-group-1",
@@ -1255,13 +1254,39 @@ HTTP/1.1 201 Created
     ]
 }
 ```
+Response:
+```
+HTTP/1.1 201 Created
+```
+```json
+{
+    "schemas": [
+        "urn:scim:schemas:core:1.0",
+        "urn:scim:schemas:extension:workspace:1.0"
+    ],
+    "id": "c8aae069-a5d4-49b5-a20f-0f12dbd9e70a",
+    "meta": {
+        "created": "2017-08-08T00:45:47.238Z",
+        "lastModified": "2017-08-08T00:45:47.238Z",
+        "location": "https://acme.vmwareidentity.com/SAAS/jersey/manager/api/scim/Groups/c8aae069-a5d4-49b5-a20f-0f12dbd9e70a",
+        "version": "W/\"1502153147238\""
+    },
+    "displayName": "test-group-1",
+    "urn:scim:schemas:extension:workspace:1.0": {
+        "compositionRules": "{\n  \"addedUserIds\" : [ ],\n  \"excludedUserIds\" : [ ],\n  \"rule\" : {\n    \"type\" : \"internalGroup\",\n    \"groupId\" : \"c8aae069-a5d4-49b5-a20f-0f12dbd9e70a\"\n  }\n}",
+        "domain": "System Domain",
+        "internalGroupType": "INTERNAL"
+    }
+}
+```
 
-#### Create a dynamic group
-
+#### Create an empty dynamic group
+This example will create an empty group that will show in the Administrator UI. The administrator can add any additional rules through the UI.
 ```
 POST /SAAS/jersey/manager/api/scim/Groups
 Host: acme.vmwareidentity.com
 Accept: application/json
+Content-Type: application/json
 Authorization: Bearer ACCESS_TOKEN
 ```
 Body:
@@ -1280,6 +1305,47 @@ Response:
 ```
 HTTP/1.1 201 Created
 ```
+
+#### Create a dynamic group with composition rules (using user UUIDs)
+The composition rules can be specified during dynamic group creation. The rules allow including and excluding of users and groups based on specific UUIDs or on string matching rules. 
+
+In the example below a new dynamic group is created with the following rules:
+1. all users whose first name starts with the letters "qa" will be automatically added to the group
+2. all users whose username matches "qauser2" will not be added to the group
+3. users whose uuids are included will be added to the group
+4. users whose uuids are excluded will be excluded from the group 
+5. users who are members of the group named "AutomationGroup1@hs.trcint.com" will be included
+
+```
+POST /SAAS/jersey/manager/api/scim/Groups?attributes=urn:scim:schemas:extension:workspace:1.0:compositionRulesV2 
+Host: acme.vmwareidentity.com
+Authorization: Bearer ACCESS_TOKEN
+Content-Type: application/json
+Accept: application/json
+```
+Body:
+```json
+{  
+  "schemas":[  
+     "urn:scim:schemas:core:1.0",
+     "urn:scim:schemas:extension:workspace:1.0"
+  ],
+  "displayName":"test-group-3",
+  "urn:scim:schemas:extension:workspace:1.0":{  
+     "internalGroupType":"DYNAMIC",
+     "compositionRulesV2":"{\n  \"addedUserIds\" : [ ],\n  \"excludedUserIds\" : [ ],\n  \"rule\" : {\"rules\":[{\"type\":\"group\",\"condition\":\"is\",\"value\":\"AutomationGroup1@hs.trcint.com\"},{\"type\":\"attribute\",\"condition\":\"is\",\"value\":\"qa\",\"attribute\":\"firstName\",\"matchingRule\":\"startsWith\"},{\"type\":\"attribute\",\"condition\":\"isNot\",\"value\":\"qaautouser2\",\"attribute\":\"userName\",\"matchingRule\":\"matches\"}],\"composition\":\"all\",\"type\":\"all\"},\n  \"addedUserUuids\" : [\"f2eea1e3-5145-4cd9-a0d2-46d87f21abb2\",\"c218ff56-ebcb-4f57-9512-6f0ecc32857a\"],\n  \"excludedUserUuids\" : [\"60b4d2f4-2efa-48e9-8a82-5024035ba7bd\"]\n}",
+     "distinguishedName":"test-group-3",
+     "description":"example scim dynamic group with composition rules",
+     "email":"DynamicGroupWithUserUuidsTest@example.com"
+  }
+}
+```
+
+Response:
+```
+HTTP/1.1 201 Created
+```
+
 ### Add a user to a group
 
 To add a specific user to a group, you need to have the group ID and the
@@ -1332,22 +1398,72 @@ HTTP/1.1 204 No Content
 ```
 #### Add a user to a DYNAMIC group
 
-This is currently not supported.
+Users can be added to a Dynamic group by updating the group compostion rules. To add a user on top of the existing composition rules, all existing rules have to be reprovided.   
 
-If you try to add a user to a `DYNAMIC` group using the API on an `INTERNAL` group, you will get this error message:
+Use the following API to add the user whose ID is `9c0372f0-3bf1-48e3-88b9-9d47dd5e895f` to an 'empty' dynamic group whose ID is `ca3f1b12-4221-421e-a3c7-ded3ddbb3456`:
 
+```
+PATCH /SAAS/jersey/manager/api/scim/Groups/ca3f1b12-4221-421e-a3c7-ded3ddbb3456?attributes=urn:scim:schemas:extension:workspace:1.0:compositionRulesV2
+Host: acme.vmwareidentity.com
+Accept: application/json
+Authorization: Bearer ACCESS_TOKEN
+```
+Body:
 ```json
-{
-    "Errors": [
-        {
-            "code": "403",
-            "description": "???scim.error.group.unsupported.group???"
-        }
-    ]
+{  
+  "schemas":[  
+     "urn:scim:schemas:core:1.0",
+     "urn:scim:schemas:extension:workspace:1.0"
+  ],
+  
+  "urn:scim:schemas:extension:workspace:1.0":{  
+     
+     "compositionRulesV2":"{\n  \"addedUserUuids\" : [\"9c0372f0-3bf1-48e3-88b9-9d47dd5e895f\"]}"
+     
+  }
 }
+
+```
+Response:
+
+```
+HTTP/1.1 204 No Content
 ```
 
+The below example adds the user whose ID is `9c0372f0-3bf1-48e3-88b9-9d47dd5e895f` to a dynamic group whose ID is `ca3f1b12-4221-421e-a3c7-ded3ddbb3456` and which has existing composition rules:
+
+```
+PATCH /SAAS/jersey/manager/api/scim/Groups/ca3f1b12-4221-421e-a3c7-ded3ddbb3456?attributes=urn:scim:schemas:extension:workspace:1.0:compositionRulesV2
+Host: acme.vmwareidentity.com
+Accept: application/json
+Authorization: Bearer ACCESS_TOKEN
+```
+Body:
+```json
+{  
+  "schemas":[  
+     "urn:scim:schemas:core:1.0",
+     "urn:scim:schemas:extension:workspace:1.0"
+  ],
+  
+  "urn:scim:schemas:extension:workspace:1.0":{  
+     
+     "compositionRulesV2":"{\n  \"addedUserIds\" : [ ],\n  \"excludedUserIds\" : [ ],\n  \"rule\" : {\"rules\":[{\"type\":\"group\",\"condition\":\"is\",\"value\":\"AutomationGroup1@hs.trcint.com\"},{\"type\":\"attribute\",\"condition\":\"is\",\"value\":\"qa\",\"attribute\":\"firstName\",\"matchingRule\":\"startsWith\"},{\"type\":\"attribute\",\"condition\":\"isNot\",\"value\":\"qaautouser2\",\"attribute\":\"userName\",\"matchingRule\":\"matches\"}],\"composition\":\"any\",\"type\":\"any\"},\n  \"addedUserUuids\" : [\"83a52f0e-4d2f-4262-bc7a-a7af441db202\",\"9c0372f0-3bf1-48e3-88b9-9d47dd5e895f\"],\n  \"excludedUserUuids\" : [\"6032b851-4e77-4c98-a668-4ecf891bf7b1\"]\n}"
+     
+  }
+}
+
+}
+```
+Response:
+```
+HTTP/1.1 204 No Content
+```
+
+
 ### Remove a user from a group
+
+#### Remove a user from an internal group
 
 To remove the user `9c0372f0-3bf1-48e3-88b9-9d47dd5e895f` from the internal group `ca3f1b12-4221-421e-a3c7-ded3ddbb3456`, use:
 ```
@@ -1376,6 +1492,37 @@ Response:
 ```
 HTTP/1.1 204 No Content
 ```
+#### Remove a user from a dynamic group
+
+If a user was added to the group through the "addedUserUuids" list, it can be removed by taking the user UUID off the list. This however will not remove the user if the user is also added by one of the other composition rules (e.g. string matching or other group membership). Adding the user to the excluded users list will effectively remove the user from the group:
+
+```
+PATCH /SAAS/jersey/manager/api/scim/Groups/ca3f1b12-4221-421e-a3c7-ded3ddbb3456?attributes=urn:scim:schemas:extension:workspace:1.0:compositionRulesV2
+Host: acme.vmwareidentity.com
+Accept: application/json
+Authorization: Bearer ACCESS_TOKEN
+```
+Body:
+```json
+{  
+  "schemas":[  
+     "urn:scim:schemas:core:1.0",
+     "urn:scim:schemas:extension:workspace:1.0"
+  ],
+  
+  "urn:scim:schemas:extension:workspace:1.0":{  
+     
+     "compositionRulesV2":"{\n  \"excludedUserUuids\" : [\"9c0372f0-3bf1-48e3-88b9-9d47dd5e895f\"]}"
+     
+  }
+}
+```
+Response:
+```
+HTTP/1.1 204 No Content
+```
+
+
 
 ### Delete a group
 
