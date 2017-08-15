@@ -1493,7 +1493,8 @@ Response:
 HTTP/1.1 204 No Content
 ```
 #### Remove a user from a dynamic group
-In a dynamic group you can add a user to the excluded users list, which will effectively remove the user from the group:
+
+Adding a user to the excluded users list will effectively remove the user from the group:
 
 ```
 PATCH /SAAS/jersey/manager/api/scim/Groups/ca3f1b12-4221-421e-a3c7-ded3ddbb3456?attributes=urn:scim:schemas:extension:workspace:1.0:compositionRulesV2
