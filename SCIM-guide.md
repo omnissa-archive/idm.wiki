@@ -25,6 +25,8 @@ Table of Contents:
   * [Get user attributes](#get-user-attributes)
   * [Get group attributes](#get-group-attributes)
 - [/Me Endpoint](#me-endpoint)
+- [Manage Roles](#manage-roles)
+  * [Get a specific role ID](#get-a-specific-role-id)
 - [Manage Users](#manage-users)
   * [Get a specific user ID](#get-a-specific-user-id)
   * [Search for users](#search-for-users)
@@ -44,6 +46,8 @@ Table of Contents:
     + [Disable a user](#disable-a-user)
     + [Updating a local user password](#updating-a-local-user-password)
     + [Update the last name and email of a local user](#update-the-last-name-and-email-of-a-local-user)
+    + [Promote a user](#promote-a-user)
+    + [Demote a user](#demote-a-user)
 - [Manage Groups](#manage-groups)
   * [Get a specific group ID](#get-a-specific-group-id)
   * [Search for groups](#search-for-groups)
@@ -326,6 +330,49 @@ by the provided access token.
 If the current logged-in user ID is `700e9fc0-2244-4e33-b16b-2d4468664700`, then this endpoint is an alias to
 `/SAAS/jersey/manager/api/scim/Users/700e9fc0-2244-4e33-b16b-2d4468664700`.
 
+Manage Roles
+-------------
+### <a name="get-role-id"></a>Get a specific role ID
+Most endpoints involving roles in the SCIM API require the role identifier (not the role name).
+There are 2 major roles in VMware Identity Manager:
+ - Administrator
+ - User
+
+To retrieve the `Administrator` role for example, use the following API:
+```
+GET /SAAS/jersey/manager/api/scim/Roles?filter=displayName%20eq%20%22Administrator%22
+Host: acme.vmwareidentity.com
+Accept: application/json
+Authorization: Bearer ACCESS_TOKEN
+```
+Response:
+```json
+{
+    "Resources": [
+        {
+            "displayName": "Administrator",
+            "id": "9d7162a5-8a8b-452f-8a68-c57ff872ee12",
+            "meta": {
+                "created": "1970-01-01T00:00:00Z",
+                "lastModified": "1970-01-01T00:00:00Z",
+                "location": "https://acme.vmwareidentity.com/SAAS/jersey/manager/api/scim/Roles/9d7162a5-8a8b-452f-8a68-c57ff872ee12",
+                "version": "W/\"0\""
+            },
+            "urn:scim:schemas:extension:workspace:1.0": {
+                "description": "Organization administrator with UI access only"
+            }
+        }
+    ],
+    "itemsPerPage": 1,
+    "schemas": [
+        "urn:scim:schemas:core:1.0",
+        "urn:scim:schemas:extension:workspace:1.0"
+    ],
+    "startIndex": 1,
+    "totalResults": 1
+}
+```
+
 Manage Users
 -------------
 ### <a name="get-user-id"></a>Get a specific user ID
@@ -492,41 +539,7 @@ Response:
 You cannot query directly for users with a given role name, but you can
 query users by role ID.
 
-So first, you need to get the role ID of the `Administrator` role:
-```
-GET /SAAS/jersey/manager/api/scim/Roles?filter=displayName%20eq%20%22Administrator%22
-Host: acme.vmwareidentity.com
-Accept: application/json
-Authorization: Bearer ACCESS_TOKEN
-```
-Response:
-```json
-{
-    "Resources": [
-        {
-            "displayName": "Administrator",
-            "id": "9d7162a5-8a8b-452f-8a68-c57ff872ee12",
-            "meta": {
-                "created": "1970-01-01T00:00:00Z",
-                "lastModified": "1970-01-01T00:00:00Z",
-                "location": "https://acme.vmwareidentity.com/SAAS/jersey/manager/api/scim/Roles/9d7162a5-8a8b-452f-8a68-c57ff872ee12",
-                "version": "W/\"0\""
-            },
-            "urn:scim:schemas:extension:workspace:1.0": {
-                "description": "Organization administrator with UI access only"
-            }
-        }
-    ],
-    "itemsPerPage": 1,
-    "schemas": [
-        "urn:scim:schemas:core:1.0",
-        "urn:scim:schemas:extension:workspace:1.0"
-    ],
-    "startIndex": 1,
-    "totalResults": 1
-}
-```
-
+First you need to retrieve the `Administrator` role ID, see [Get a specific role ID](#get-role-id).
 Then use that role ID (`9d7162a5-8a8b-452f-8a68-c57ff872ee12` in that example) to search for all users in that role.
 
 To filter further with the email addresses, VMware Identity Manager only
@@ -1094,7 +1107,6 @@ Body:
        "password": "newpassword"
 }
 ```
-
 Response:
 ```
 HTTP/1.1 204 No Content
@@ -1115,11 +1127,71 @@ Body:
     }
 }
 ```
-
 Response:
 ```
 HTTP/1.1 204 No Content
 ```
+
+#### Promote a user
+Promoting a user to `admin` is achieved by patching the `Administrator` role with the user ID.
+First retrieve the `Administrator` role’s ID, see [Get a specific role ID](#get-role-id).
+Let's assume the `Administrator` role ID is `9d7162a5-8a8b-452f-8a68-c57ff872ee12`.
+
+Then to promote the user whose ID is `8142e325-18b0-4fc3-af52-3f650f7dacf8`, use:
+```
+PATCH /SAAS/jersey/manager/api/scim/Roles/9d7162a5-8a8b-452f-8a68-c57ff872ee12
+Host: acme.vmwareidentity.com
+Accept: application/json
+Authorization: Bearer ACCESS_TOKEN
+```
+Body:
+```json
+{
+	"schemas": ["urn:scim:schemas:core:1.0"],
+	"members": [
+		{
+			"value": "8142e325-18b0-4fc3-af52-3f650f7dacf8",
+			"type": "User"
+		}
+	]
+}
+```
+Response:
+```
+HTTP/1.1 204 No Content
+```
+
+#### Demote a user
+Demoting a user from `admin` to `user` is achieved by patching the `Administrator` role with a `delete` operation request for the user ID.
+
+First you need to retrieve the `Administrator` role ID, see [Get a specific role ID](#get-role-id).
+Let's assume the `Administrator` role ID is `9d7162a5-8a8b-452f-8a68-c57ff872ee12`.
+
+Then to demote a user whose ID is `8142e325-18b0-4fc3-af52-3f650f7dacf8`, use:
+```
+PATCH /SAAS/jersey/manager/api/scim/Roles/9d7162a5-8a8b-452f-8a68-c57ff872ee12
+Host: acme.vmwareidentity.com
+Accept: application/json
+Authorization: Bearer ACCESS_TOKEN
+```
+Body:
+```json
+{
+	"schemas": ["urn:scim:schemas:core:1.0"],
+	"members": [
+		{
+			"value": "8142e325-18b0-4fc3-af52-3f650f7dacf8",
+			"type": "User",
+			"operation": "delete"
+		}
+	]
+}
+```
+Response:
+```
+HTTP/1.1 204 No Content
+```
+
 Manage Groups
 --------------
 Just like the `Users` resource, the SCIM API defines the `Groups` resource
