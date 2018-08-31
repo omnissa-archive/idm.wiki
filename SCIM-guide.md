@@ -8,6 +8,8 @@ Management**](http://www.simplecloud.info/) (SCIM) standard to manage
 users and groups. You can use SCIM 1.1 to help you get, search, create,
 update and delete users and groups within your tenant.
 
+The full reference for VMware Identity Manager SCIM API can be found on the [developer center](https://code.vmware.com/apis/57/idm#/scim).
+
 Table of Contents:
 
 <!-- toc -->
