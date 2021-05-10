@@ -430,7 +430,7 @@ The supported filter attributes for users are:
 #### Search for a user by username “cuser123”
 
 ```
-GET /SAAS/jersey/manager/api/scim/Users?filter=userName%20eq%20%cuser123%22
+GET /SAAS/jersey/manager/api/scim/Users?filter=userName%20eq%20%22cuser123%22
 Host: acme.vmwareidentity.com
 Accept: application/json
 Authorization: Bearer ACCESS_TOKEN
